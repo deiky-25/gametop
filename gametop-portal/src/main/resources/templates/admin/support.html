@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tiket Bantuan')}"></head>
+<body class="admin-body">
+<svg th:replace="~{fragments/layout :: icons}"></svg>
+<div class="admin">
+    <aside th:replace="~{fragments/admin :: sidebar('support')}"></aside>
+    <main class="admin-main">
+        <div th:replace="~{fragments/admin :: top('Tiket Bantuan', 'Pertanyaan dari pengguna lewat halaman Bantuan.')}"></div>
+
+        <div class="tiles mb-2">
+            <div class="tile glass" th:each="s : ${statuses}"><div class="k" th:text="${s.label}">Terbuka</div><div class="v" th:text="${counts.get(s)}">0</div></div>
+        </div>
+        <div class="chips mb-2">
+            <a href="/admin/support" class="chip" th:classappend="${status == null} ? 'active'">Semua</a>
+            <a th:each="s : ${statuses}" th:href="@{/admin/support(status=${s.name()})}" class="chip" th:classappend="${status == s} ? 'active'" th:text="${s.label}">Terbuka</a>
+        </div>
+
+        <div class="empty glass" th:if="${#lists.isEmpty(tickets)}">
+            <div class="ic"><svg><use href="#i-headset"/></svg></div><h3>Tidak ada tiket</h3><p class="muted">Tiket dari pengguna akan muncul di sini.</p>
+        </div>
+        <div class="glass ticket" th:each="t : ${tickets}" th:id="'t' + ${t.id}">
+            <div class="row between wrap">
+                <div class="meta">
+                    <b class="mono" style="color:var(--text)" th:text="${t.ticketCode}">TK</b>
+                    <span th:text="${t.topic.label}"></span>
+                    <span th:text="'· ' + ${t.user.fullName} + ' (' + ${t.user.email} + ')'"></span>
+                    <span th:if="${t.orderCode != null}">· <a class="mono" style="color:var(--accent)" th:href="@{/admin/orders(q=${t.orderCode})}" th:text="${t.orderCode}"></a></span>
+                    <span th:text="'· ' + ${@fmt.dateTime(t.createdAt)}"></span>
+                </div>
+                <span class="badge" th:classappend="'tone-' + ${t.status.tone}" th:text="${t.status.label}"></span>
+            </div>
+            <p class="msg" th:text="${t.message}"></p>
+            <div class="reply" th:if="${t.adminReply != null}"><b th:text="'Balasan Admin · ' + ${@fmt.dateTime(t.updatedAt)}">Balasan</b><span th:text="${t.adminReply}"></span></div>
+            <form class="reply-form" th:if="${t.status.name() != 'CLOSED'}" th:action="@{/admin/support/{id}/reply(id=${t.id})}" method="post">
+                <textarea class="textarea" name="reply" maxlength="2000" placeholder="Tulis balasan untuk pengguna" required></textarea>
+                <div class="row wrap">
+                    <button class="btn btn-primary btn-sm" type="submit"><svg><use href="#i-chat"/></svg>Kirim balasan</button>
+                    <button class="btn btn-ghost btn-sm" type="submit" th:formaction="@{/admin/support/{id}/close(id=${t.id})}" formnovalidate><svg><use href="#i-check"/></svg>Tandai selesai</button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

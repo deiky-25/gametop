@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${product.id == null ? 'Tambah Produk' : 'Ubah Produk'})}"></head>
+<body class="admin-body">
+<svg th:replace="~{fragments/layout :: icons}"></svg>
+<div class="admin">
+    <aside th:replace="~{fragments/admin :: sidebar('products')}"></aside>
+    <main class="admin-main">
+        <div th:replace="~{fragments/admin :: top(${product.id == null ? 'Tambah Produk' : 'Ubah Produk'}, 'Harga minimal Rp1.000.')}"></div>
+        <div class="alert error mb-2" th:if="${formError != null}"><svg><use href="#i-alert"/></svg><div th:text="${formError}"></div></div>
+        <form class="glass card" style="max-width:720px" method="post" action="/admin/products/save" enctype="multipart/form-data" novalidate>
+            <input type="hidden" name="id" th:value="${product.id}">
+            <div class="field">
+                <label class="label" for="gameId">Game</label>
+                <select class="select" id="gameId" name="gameId" th:classappend="${errors?.get('gameId') != null} ? 'is-invalid'" required>
+                    <option value="">Pilih game</option>
+                    <option th:each="g : ${games}" th:value="${g.id}" th:text="${g.name}" th:selected="${product.game != null and g.id == product.game.id}"></option>
+                </select>
+                <div class="error-text" th:if="${errors?.get('gameId') != null}" th:text="${errors.get('gameId')}"></div>
+            </div>
+            <div class="grid-2">
+                <div class="field">
+                    <label class="label" for="variant">Varian</label>
+                    <input class="input" id="variant" name="variant" list="variantList" th:value="${product.variant}" placeholder="Diamonds / Weekly Diamond Pass / Starlight" th:classappend="${errors?.get('variant') != null} ? 'is-invalid'" required>
+                    <datalist id="variantList"><option value="Diamonds"><option value="Weekly Diamond Pass"><option value="Starlight"><option value="Membership"><option value="Battle Pass"><option value="Voucher"></datalist>
+                    <div class="error-text" th:if="${errors?.get('variant') != null}" th:text="${errors.get('variant')}"></div>
+                    <div class="hint">Samakan dengan nama mata uang game (mis. Diamonds) untuk produk mata uang biasa.</div>
+                </div>
+                <div class="field">
+                    <span class="label">Ikon produk <span class="opt">(opsional)</span></span>
+                    <input type="hidden" name="iconUrl" th:value="${product.iconUrl}">
+                    <div class="img-upload small">
+                        <img id="pvIcon" th:src="${product.iconUrl ?: (product.game?.currencyIcon ?: '/img/currency/coin.svg')}" alt="">
+                        <div>
+                            <label class="btn btn-sm" for="iconFile"><svg><use href="#i-plus"/></svg>Pilih foto</label>
+                            <input class="visually-hidden" type="file" id="iconFile" name="iconFile" accept="image/jpeg,image/png,image/webp" data-image-input="#pvIcon">
+                        </div>
+                    </div>
+                    <div class="error-text" th:if="${errors?.get('iconFile') != null}" th:text="${errors.get('iconFile')}"></div>
+                    <label class="remove-icon" th:if="${product.iconUrl != null}"><input type="checkbox" name="removeIcon" value="true"> Hapus ikon ini (pakai ikon mata uang game)</label>
+                    <div class="hint" th:unless="${product.iconUrl != null}">Tidak perlu diisi: produk memakai ikon mata uang game.</div>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="field">
+                    <label class="label" for="productName">Nama produk</label>
+                    <input class="input" id="productName" name="productName" th:value="${product.productName}" placeholder="86 Diamonds" th:classappend="${errors?.get('productName') != null} ? 'is-invalid'" required>
+                    <div class="error-text" th:if="${errors?.get('productName') != null}" th:text="${errors.get('productName')}"></div>
+                </div>
+                <div class="field">
+                    <label class="label" for="nominal">Nominal</label>
+                    <input class="input" id="nominal" name="nominal" th:value="${product.nominal}" placeholder="86 Diamonds" th:classappend="${errors?.get('nominal') != null} ? 'is-invalid'" required>
+                    <div class="error-text" th:if="${errors?.get('nominal') != null}" th:text="${errors.get('nominal')}"></div>
+                </div>
+            </div>
+            <div class="field">
+                <label class="label" for="price">Harga (Rp)</label>
+                <div class="input-icon"><svg><use href="#i-tag"/></svg><input class="input" id="price" name="price" inputmode="numeric" th:value="${priceText}" placeholder="22000" th:classappend="${errors?.get('price') != null} ? 'is-invalid'" required></div>
+                <div class="error-text" th:if="${errors?.get('price') != null}" th:text="${errors.get('price')}"></div>
+            </div>
+            <div class="field">
+                <label class="label" for="description">Deskripsi</label>
+                <textarea class="textarea" id="description" name="description" th:text="${product.description}"></textarea>
+            </div>
+            <label class="switch"><input type="checkbox" name="active" value="true" th:checked="${product.active}"><span class="track"></span>Produk aktif</label>
+            <div class="row mt-3">
+                <button class="btn btn-primary" type="submit"><svg><use href="#i-check"/></svg>Simpan</button>
+                <a href="/admin/products" class="btn btn-ghost">Batal</a>
+            </div>
+        </form>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

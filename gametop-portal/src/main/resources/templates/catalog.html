@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Katalog Game')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: icons}"></svg>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div class="page-head">
+        <h1>Daftar game</h1>
+        <p class="muted" th:text="${#lists.size(games)} + ' game ditemukan'">0 game</p>
+    </div>
+    <form class="toolbar" method="get" action="/games">
+        <div class="input-icon"><svg><use href="#i-search"/></svg><input class="input" name="q" th:value="${q}" placeholder="Cari nama game / publisher"></div>
+        <select class="select" name="category" style="max-width:220px" data-autosubmit>
+            <option value="">Semua kategori</option>
+            <option th:each="c : ${categories}" th:value="${c}" th:text="${c}" th:selected="${c == category}"></option>
+        </select>
+        <button class="btn btn-primary" type="submit">Cari</button>
+        <a href="/games" class="btn btn-ghost" th:if="${q != null or category != null}">Reset</a>
+    </form>
+    <div class="games-grid mt-2" th:unless="${#lists.isEmpty(games)}">
+        <th:block th:each="g : ${games}"><a th:replace="~{fragments/layout :: gameCard(${g}, ${prices})}"></a></th:block>
+    </div>
+    <div class="empty glass" th:if="${#lists.isEmpty(games)}">
+        <div class="ic"><svg><use href="#i-search"/></svg></div>
+        <h3>Tidak ada game yang cocok</h3>
+        <p class="muted">Coba kata kunci lain atau hapus filter.</p>
+        <a href="/games" class="btn mt-2">Lihat semua game</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: bottomnav}"></nav>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

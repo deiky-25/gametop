@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Detail Pesanan')}"></head>
+<body class="admin-body">
+<svg th:replace="~{fragments/layout :: icons}"></svg>
+<div class="admin">
+    <aside th:replace="~{fragments/admin :: sidebar('orders')}"></aside>
+    <main class="admin-main">
+        <div th:replace="~{fragments/admin :: top('Pesanan ' + ${order.orderCode}, 'Detail pesanan dan perubahan status.')}"></div>
+        <a href="/admin/orders" class="btn btn-ghost btn-sm mb-2"><svg><use href="#i-arrow-left"/></svg>Kembali</a>
+
+        <div class="glass card" th:unless="${order.status.name() == 'CANCELLED'}">
+            <div class="timeline">
+                <div class="fill" th:attr="data-width=${(order.status.step - 1) * 25} + '%'"></div>
+                <div class="tl-step" th:each="s : ${steps}"
+                     th:classappend="${s.step < order.status.step or (s.step == order.status.step and order.status.final)} ? 'done' : (${s.step == order.status.step} ? 'done current' : 'pending')">
+                    <div class="node"><svg><use th:href="${s.step <= order.status.step} ? '#i-check' : '#i-clock'"/></svg></div>
+                    <div class="t" th:text="${s.label}"></div>
+                </div>
+            </div>
+        </div>
+        <div class="alert error" th:if="${order.status.name() == 'CANCELLED'}"><svg><use href="#i-x"/></svg><div>Pesanan ini telah dibatalkan.</div></div>
+
+        <!-- Verifikasi pembayaran -->
+        <div class="glass card mt-2 verify-card" th:if="${order.payment != null and order.payment.proofImage != null}">
+            <div class="row between wrap">
+                <h3 class="card-title mb-0"><svg width="20" height="20"><use href="#i-shield"/></svg>Verifikasi Pembayaran</h3>
+                <span class="badge" th:classappend="'tone-' + ${order.payment.status.tone}" th:text="${order.payment.status.label}"></span>
+            </div>
+            <div class="verify-grid mt-2">
+                <a class="proof-thumb" th:href="@{/admin/orders/{id}/proof(id=${order.id})}" target="_blank" title="Buka ukuran penuh">
+                    <img th:src="@{/admin/orders/{id}/proof(id=${order.id},v=${order.payment.submittedAt})}" alt="Bukti pembayaran">
+                </a>
+                <div>
+                    <div class="summary-row"><span>Metode</span><span th:text="${order.payment.paymentType.name() == 'QRIS'} ? 'QRIS' : ${order.payment.paymentType.label + ' · ' + order.payment.channelLabel}"></span></div>
+                    <div class="summary-row" th:unless="${order.payment.paymentType.name() == 'QRIS'}"><span th:text="${order.payment.paymentType.name() == 'BANK_TRANSFER'} ? 'No. VA' : 'No. referensi'">Referensi</span><span class="mono" th:text="${order.payment.referenceNumber}"></span></div>
+                    <div class="summary-row"><span>Jumlah harus diterima</span><b th:text="${@fmt.rupiah(order.payment.amount)}"></b></div>
+                    <div class="summary-row"><span>Bukti dikirim</span><span th:text="${@fmt.dateTime(order.payment.submittedAt)}"></span></div>
+                    <div class="summary-row" th:if="${order.payment.reviewNote != null}"><span>Alasan ditolak</span><span th:text="${order.payment.reviewNote}"></span></div>
+                    <th:block th:if="${order.payment.waitingVerification}">
+                        <p class="hint">Cocokkan nominal, tanggal, dan tujuan pembayaran di bukti dengan mutasi rekening / saldo merchant sebelum menerima.</p>
+                        <form th:action="@{/admin/orders/{id}/approve(id=${order.id})}" method="post" data-confirm="Terima pembayaran ini? Pesanan akan berstatus Dibayar.">
+                            <button class="btn btn-success btn-block" type="submit"><svg><use href="#i-check"/></svg>Terima Pembayaran</button>
+                        </form>
+                        <form class="mt-1" th:action="@{/admin/orders/{id}/reject(id=${order.id})}" method="post">
+                            <textarea class="textarea" name="reason" maxlength="500" style="min-height:70px" placeholder="Alasan penolakan, misalnya: nominal transfer kurang Rp1.000" required
+                                      th:classappend="${errors?.get('reason') != null} ? 'is-invalid'"></textarea>
+                            <div class="error-text" th:if="${errors?.get('reason') != null}" th:text="${errors.get('reason')}"></div>
+                            <button class="btn btn-danger btn-block mt-1" type="submit"><svg><use href="#i-x"/></svg>Tolak Bukti</button>
+                        </form>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+
+        <div class="split mt-2">
+            <div class="glass card">
+                <h3 class="card-title">Informasi Pesanan</h3>
+                <dl class="kv">
+                    <dt>Kode</dt><dd class="mono" th:text="${order.orderCode}"></dd>
+                    <dt>Customer</dt><dd th:text="${order.customer.fullName + ' (' + order.customer.email + ')'}"></dd>
+                    <dt>WhatsApp</dt><dd class="mono" th:text="${order.contactPhone ?: (order.customer.phoneNumber ?: '-')}"></dd>
+                    <dt>Game</dt><dd th:text="${order.product.game.name}"></dd>
+                    <dt>Item</dt><dd th:text="${order.product.productName}"></dd>
+                    <dt>Player ID</dt><dd class="mono" th:text="${order.gameAccount.playerId}"></dd>
+                    <dt>Server ID</dt><dd class="mono" th:text="${order.gameAccount.serverId ?: '-'}"></dd>
+                    <dt>Nickname</dt><dd th:text="${order.gameAccount.nickname ?: '-'}"></dd>
+                    <dt>Total</dt><dd th:text="${@fmt.rupiah(order.amount)}"></dd>
+                    <dt>Dibuat</dt><dd th:text="${@fmt.dateTime(order.createdAt)}"></dd>
+                    <dt>Diperbarui</dt><dd th:text="${@fmt.dateTime(order.updatedAt)}"></dd>
+                </dl>
+            </div>
+            <div>
+                <div class="glass card">
+                    <h3 class="card-title">Perbarui Status</h3>
+                    <p class="muted">Status saat ini: <span class="badge" th:classappend="'tone-' + ${order.status.tone}" th:text="${order.status.label}"></span></p>
+                    <div class="status-actions" th:unless="${order.status.final}">
+                        <form th:each="n : ${order.status.nextStatuses()}" th:if="${n.name() != 'PAID'}" th:action="@{/admin/orders/{id}/status(id=${order.id})}" method="post"
+                              th:attr="data-confirm=${n.name() == 'CANCELLED'} ? 'Batalkan pesanan ini?' : null">
+                            <input type="hidden" name="status" th:value="${n}">
+                            <button class="btn btn-sm" th:classappend="${n.name() == 'CANCELLED'} ? 'btn-danger' : (${n.name() == 'COMPLETED'} ? 'btn-success' : '')" type="submit" th:text="'Tandai ' + ${n.label}"></button>
+                        </form>
+                    </div>
+                    <p class="hint" th:if="${order.status.name() == 'PENDING_PAYMENT' and (order.payment == null or !order.payment.waitingVerification)}">Menunggu customer membayar dan mengunggah bukti pembayaran.</p>
+                    <p class="hint" th:if="${order.payment != null and order.payment.waitingVerification}">Periksa bukti pembayaran di atas. Status Dibayar hanya bisa diset lewat <b>Terima Pembayaran</b>.</p>
+                    <p class="hint" th:if="${order.status.final}">Status ini sudah final dan tidak bisa diubah.</p>
+                </div>
+                <div class="glass card mt-2">
+                    <h3 class="card-title">Pembayaran</h3>
+                    <th:block th:if="${order.payment != null}">
+                        <div class="summary-row"><span>Metode</span><span th:text="${order.payment.paymentType.name() == 'QRIS'} ? 'QRIS' : ${order.payment.paymentType.label + ' · ' + order.payment.channelLabel}"></span></div>
+                        <div class="summary-row"><span>Kode</span><span class="mono" th:text="${order.payment.paymentCode}"></span></div>
+                        <div class="summary-row"><span>Referensi</span><span class="mono" th:text="${order.payment.referenceNumber ?: '-'}"></span></div>
+                        <div class="summary-row" th:if="${order.payment.paidAt != null}"><span>Diterima Admin</span><span th:text="${@fmt.dateTime(order.payment.paidAt)}"></span></div>
+                        <div class="summary-row" th:if="${order.payment.paidAt == null and order.payment.expiresAt != null}"><span>Batas bayar</span><span th:text="${@fmt.dateTime(order.payment.expiresAt)}"></span></div>
+                        <div class="summary-row"><span>Status</span><span class="badge" th:classappend="'tone-' + ${order.payment.status.tone}" th:text="${order.payment.status.label}"></span></div>
+                    </th:block>
+                    <p class="muted mb-0" th:if="${order.payment == null}">Belum ada data pembayaran.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

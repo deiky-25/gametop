@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${title ?: 'Error'})}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: icons}"></svg>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="error-page">
+    <div>
+        <div class="error-code" th:text="${status ?: 500}">404</div>
+        <h1 th:text="${title ?: 'Terjadi kesalahan'}">Judul</h1>
+        <p class="muted" style="max-width:520px;margin:0 auto" th:text="${message ?: 'Maaf, ada yang tidak beres.'}">Pesan</p>
+        <div class="row mt-3" style="justify-content:center">
+            <a href="/" class="btn btn-primary"><svg><use href="#i-home"/></svg>Ke Beranda</a>
+            <button class="btn" type="button" onclick="history.back()"><svg><use href="#i-arrow-left"/></svg>Kembali</button>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

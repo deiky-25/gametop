@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pembayaran')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: icons}"></svg>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container" style="max-width:1000px" th:with="PT=${T(com.gametop.model.PaymentType)}">
+    <div class="page-head">
+        <h1 th:text="${showInstruction} ? 'Selesaikan pembayaran' : 'Pilih metode pembayaran'">Pembayaran</h1>
+        <div class="row wrap">
+            <span class="muted">Pesanan <b class="mono" th:text="${order.orderCode}">GT</b></span>
+            <span class="deadline" th:if="${showInstruction}"><svg><use href="#i-clock"/></svg>Bayar sebelum <span th:text="${@fmt.dateTime(payment.expiresAt)}"></span></span>
+        </div>
+    </div>
+
+    <div class="alert error mb-2" th:if="${payment != null and payment.status.name() == 'EXPIRED'}">
+        <svg><use href="#i-alert"/></svg>
+        <div>Kode pembayaran <b th:text="${payment.channelLabel}"></b> sebelumnya sudah kedaluwarsa. Pilih metode lagi untuk membuat kode baru.</div>
+    </div>
+    <div class="alert error mb-2" th:if="${payment != null and payment.rejected}">
+        <svg><use href="#i-alert"/></svg>
+        <div>Bukti pembayaran sebelumnya <b>ditolak Admin</b>: <span th:text="${payment.reviewNote}"></span><br>
+            Periksa lagi pembayaranmu lalu unggah bukti yang benar, atau ganti metode pembayaran.</div>
+    </div>
+    <div class="alert error mb-2" th:if="${payment != null and payment.status.name() == 'FAILED'}">
+        <svg><use href="#i-alert"/></svg>
+        <div>Pembayaran via <b th:text="${payment.channelLabel}"></b> gagal. Silakan coba lagi.</div>
+    </div>
+
+    <div class="split">
+        <!-- ===== Instruksi pembayaran (kode sudah dibuat) ===== -->
+        <div class="glass instruction" th:if="${showInstruction}" th:with="type=${payment.paymentType.name()}">
+            <div class="head">
+                <div>
+                    <div class="faint" style="font-size:13px" th:text="${payment.paymentType.label}">Virtual Account</div>
+                    <b style="font-size:18px" th:text="${payment.channelLabel}">BCA</b>
+                </div>
+                <img class="logo-img" th:if="${payment.channelLogo != null}" th:src="${payment.channelLogo}" th:alt="${payment.channelLabel}">
+                <span class="logo-chip" th:if="${payment.channelLogo == null}" th:classappend="'ch-' + ${payment.channelName}" th:text="${payment.channelName}">BCA</span>
+            </div>
+
+            <!-- QRIS -->
+            <th:block th:if="${type == 'QRIS'}">
+                <div class="qris-box">
+                    <img src="/img/pay/qris.webp" alt="QRIS" style="height:26px">
+                    <img class="qr" th:src="@{/orders/{c}/qris.svg(c=${order.orderCode},v=${payment.paymentCode})}" alt="Kode QR pembayaran">
+                    <span class="merchant">GAMETOP</span>
+                    <span class="faint" style="font-size:12px">NMID: ID1026GAMETOP01</span>
+                </div>
+                <ol class="steps-list">
+                    <li>Buka aplikasi m-banking atau e-wallet yang mendukung <b>QRIS</b>.</li>
+                    <li>Pilih menu <b>Scan / Bayar</b>, lalu arahkan kamera ke kode QR di atas.</li>
+                    <li>Pastikan nama merchant <b>GAMETOP</b> dan nominal sesuai, lalu konfirmasi.</li>
+                </ol>
+            </th:block>
+
+            <!-- Virtual Account -->
+            <th:block th:if="${type == 'BANK_TRANSFER'}">
+                <div class="pay-number">
+                    <div><div class="lbl" th:text="'Nomor Virtual Account ' + ${payment.channelLabel}">Nomor VA</div><div class="num" th:text="${payment.referenceNumber}">8808...</div></div>
+                    <button class="copy-btn" type="button" th:attr="data-copy=${payment.referenceNumber}" aria-label="Salin nomor VA"><svg><use href="#i-copy"/></svg></button>
+                </div>
+                <ol class="steps-list">
+                    <li>Buka m-banking / ATM <b th:text="${payment.channelLabel}">BCA</b>, pilih menu <b>Transfer → Virtual Account</b>.</li>
+                    <li>Masukkan nomor virtual account di atas.</li>
+                    <li>Pastikan nama tagihan <b>GAMETOP</b> dan nominal <b th:text="${@fmt.rupiah(payment.amount)}"></b>, lalu masukkan PIN.</li>
+                </ol>
+            </th:block>
+
+            <!-- E-Wallet -->
+            <th:block th:if="${type == 'EWALLET'}">
+                <div class="pay-number">
+                    <div><div class="lbl">Tagihan dikirim ke nomor</div><div class="num" th:text="${payment.maskedPhone}">0812****890</div></div>
+                    <svg width="26" height="26" style="color:var(--accent)"><use href="#i-phone"/></svg>
+                </div>
+                <ol class="steps-list">
+                    <li>Buka aplikasi <b th:text="${payment.channelLabel}">DANA</b> di HP dengan nomor tersebut.</li>
+                    <li>Cek notifikasi atau menu <b>Tagihan / Pembayaran tertunda</b> dari GAMETOP.</li>
+                    <li>Konfirmasi pembayaran <b th:text="${@fmt.rupiah(payment.amount)}"></b> dengan PIN.</li>
+                </ol>
+                <p class="hint">No. referensi: <span class="mono" th:text="${payment.referenceNumber}"></span></p>
+            </th:block>
+
+            <!-- Minimarket -->
+            <th:block th:if="${type == 'RETAIL'}">
+                <div class="pay-number">
+                    <div><div class="lbl">Kode pembayaran</div><div class="num" th:text="${payment.referenceNumber}">GTA...</div></div>
+                    <button class="copy-btn" type="button" th:attr="data-copy=${payment.referenceNumber}" aria-label="Salin kode"><svg><use href="#i-copy"/></svg></button>
+                </div>
+                <ol class="steps-list">
+                    <li>Datang ke gerai <b th:text="${payment.channelLabel}">Alfamart</b> terdekat.</li>
+                    <li>Bilang ke kasir mau bayar <b>GAMETOP</b> dan tunjukkan kode pembayaran.</li>
+                    <li>Bayar <b th:text="${@fmt.rupiah(payment.amount)}"></b> dan simpan struknya.</li>
+                </ol>
+            </th:block>
+
+            <div class="amount-line mt-2"><span class="muted">Jumlah yang harus dibayar</span><span class="amount" th:text="${@fmt.rupiah(payment.amount)}">Rp0</span></div>
+
+            <form class="proof-form" th:action="@{/orders/{c}/pay/confirm(c=${order.orderCode})}" method="post" enctype="multipart/form-data">
+                <h3 class="card-title mt-2 mb-1"><svg width="20" height="20"><use href="#i-check"/></svg>Sudah bayar? Kirim buktinya</h3>
+                <label class="upload-box" for="proof" th:classappend="${errors?.get('proof') != null} ? 'is-invalid'">
+                    <img id="proofPreview" alt="" hidden>
+                    <span class="upload-empty" id="proofEmpty">
+                        <svg width="26" height="26"><use href="#i-plus"/></svg>
+                        <b>Pilih foto / screenshot bukti bayar</b>
+                        <small>JPG, PNG, atau WEBP, maksimal 5 MB</small>
+                    </span>
+                </label>
+                <input class="visually-hidden" type="file" id="proof" name="proof" accept="image/jpeg,image/png,image/webp" required>
+                <div class="error-text" th:if="${errors?.get('proof') != null}" th:text="${errors.get('proof')}"></div>
+                <div class="pay-actions">
+                    <button class="btn btn-primary btn-lg btn-block" id="proofBtn" type="submit" disabled><svg><use href="#i-check"/></svg>Kirim bukti pembayaran</button>
+                    <a class="btn btn-block" th:href="@{/orders/{c}/pay(c=${order.orderCode},ganti=true)}"><svg><use href="#i-refresh"/></svg>Ganti metode pembayaran</a>
+                </div>
+            </form>
+            <p class="hint" style="text-align:center">Admin memeriksa bukti pembayaranmu. Status pesanan berubah menjadi <b>Dibayar</b> setelah diverifikasi.</p>
+        </div>
+
+        <!-- ===== Form pilih metode ===== -->
+        <form id="payForm" class="glass card" th:unless="${showInstruction}" th:action="@{/orders/{c}/pay(c=${order.orderCode})}" method="post" novalidate>
+            <input type="hidden" name="method" id="method" value="QRIS">
+            <h2 class="card-title"><span class="num">5</span>Metode pembayaran</h2>
+            <div class="pay-tabs">
+                <button type="button" class="pay-tab" th:each="t : ${paymentTypes}" th:attr="data-method=${t.name()}">
+                    <svg><use th:href="${t.name() == 'QRIS'} ? '#i-qr' : (${t.name() == 'BANK_TRANSFER'} ? '#i-bank' : (${t.name() == 'EWALLET'} ? '#i-wallet' : '#i-store'))"/></svg>
+                    <span><b th:text="${t.label}">QRIS</b><small th:text="${t.description}"></small></span>
+                </button>
+            </div>
+            <div th:each="t : ${paymentTypes}" th:attr="data-channels=${t.name()}" hidden>
+                <div class="label" th:text="${t.name() == 'QRIS'} ? 'Bayar dengan QRIS' : 'Pilih ' + ${t.label}">Pilih</div>
+                <div class="channels">
+                    <label class="channel" th:each="c : ${t.channels}">
+                        <input type="radio" name="channel" th:value="${c}">
+                        <span class="box">
+                            <img class="logo-img" th:if="${PT.channelLogo(c) != null}" th:src="${PT.channelLogo(c)}" alt="">
+                            <span class="logo-chip" th:if="${PT.channelLogo(c) == null}" th:classappend="'ch-' + ${c}" th:text="${c == 'ALFAMART'} ? 'Alfa' : ${c}">BCA</span>
+                            <span class="name" th:text="${PT.channelLabel(c)}">BCA</span>
+                        </span>
+                    </label>
+                </div>
+            </div>
+            <div class="field phone-field mb-0" id="phoneBox" hidden>
+                <label class="label" for="phoneNumber">Nomor HP terdaftar di e-wallet</label>
+                <div class="input-icon"><svg><use href="#i-phone"/></svg>
+                    <input class="input" id="phoneNumber" name="phoneNumber" type="tel" inputmode="numeric" placeholder="081234567890" maxlength="16"
+                           th:value="${defaultPhone}" th:classappend="${errors?.get('phoneNumber') != null} ? 'is-invalid'"></div>
+                <div class="error-text" th:if="${errors?.get('phoneNumber') != null}" th:text="${errors.get('phoneNumber')}"></div>
+                <div class="hint">Tagihan dikirim ke aplikasi e-wallet dengan nomor ini.</div>
+            </div>
+            <div class="error-text mt-1" th:if="${errors?.get('channel') != null}" th:text="${errors.get('channel')}"></div>
+            <button class="btn btn-primary btn-lg btn-block mt-3" id="payBtn" type="submit">
+                <svg><use href="#i-shield"/></svg>Lanjut bayar <span th:text="${@fmt.rupiah(order.amount)}"></span>
+            </button>
+        </form>
+
+        <aside class="glass card pay-summary">
+            <h3 class="card-title">Ringkasan pesanan</h3>
+            <div class="mini-game mb-2">
+                <img th:src="${order.product.game.imageUrl}" alt="">
+                <div><b th:text="${order.product.game.name}"></b>
+                    <div class="sum-item" style="justify-content:flex-start;margin-top:2px"><img th:src="${order.product.icon}" alt=""><span class="faint" th:text="${order.product.productName}"></span></div></div>
+            </div>
+            <div class="summary-row"><span>Akun tujuan</span><span class="mono" th:text="${order.gameAccount.displayTarget}"></span></div>
+            <div class="summary-row"><span>WhatsApp</span><span class="mono" th:text="${order.contactPhone ?: '-'}"></span></div>
+            <div class="summary-row"><span>Dibuat</span><span th:text="${@fmt.dateTime(order.createdAt)}"></span></div>
+            <div class="summary-row"><span>Status</span><span class="badge" th:classappend="'tone-' + ${order.status.tone}" th:text="${order.status.label}"></span></div>
+            <div class="total-row"><span class="muted">Total</span><span class="amount" style="color:var(--accent)" th:text="${@fmt.rupiah(order.amount)}"></span></div>
+            <form th:action="@{/orders/{c}/cancel(c=${order.orderCode})}" method="post" data-confirm="Batalkan pesanan ini?">
+                <button class="btn btn-ghost btn-sm btn-block" type="submit"><svg><use href="#i-x"/></svg>Batalkan pesanan</button>
+            </form>
+            <a class="btn btn-ghost btn-sm btn-block mt-1" th:href="@{/bantuan(order=${order.orderCode})}"><svg><use href="#i-help"/></svg>Butuh bantuan?</a>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: bottomnav}"></nav>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

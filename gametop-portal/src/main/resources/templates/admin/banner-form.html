@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${banner.id == null ? 'Tambah Banner' : 'Ubah Banner'})}"></head>
+<body class="admin-body">
+<svg th:replace="~{fragments/layout :: icons}"></svg>
+<div class="admin">
+    <aside th:replace="~{fragments/admin :: sidebar('banners')}"></aside>
+    <main class="admin-main">
+        <div th:replace="~{fragments/admin :: top(${banner.id == null ? 'Tambah Banner' : 'Ubah Banner'}, 'Isi slide promo atau event untuk halaman utama.')}"></div>
+        <div class="alert error mb-2" th:if="${formError != null}"><svg><use href="#i-alert"/></svg><div th:text="${formError}"></div></div>
+        <form class="glass card" style="max-width:780px" method="post" action="/admin/banners/save" enctype="multipart/form-data" novalidate>
+            <input type="hidden" name="id" th:value="${banner.id}">
+            <div class="grid-2">
+                <div class="field">
+                    <label class="label" for="tag">Label kecil <span class="opt">(opsional)</span></label>
+                    <input class="input" id="tag" name="tag" maxlength="40" th:value="${banner.tag}" placeholder="Event Winter 2026" th:classappend="${errors?.get('tag') != null} ? 'is-invalid'">
+                    <div class="error-text" th:if="${errors?.get('tag') != null}" th:text="${errors.get('tag')}"></div>
+                </div>
+                <div class="field">
+                    <label class="label" for="theme">Warna slide</label>
+                    <select class="select" id="theme" name="theme">
+                        <option th:each="t : ${themes}" th:value="${t.name()}" th:text="${t.label}" th:selected="${banner.theme == t}"></option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="field">
+                    <label class="label" for="title">Judul</label>
+                    <input class="input" id="title" name="title" maxlength="80" th:value="${banner.title}" placeholder="Musim dingin di Land of Dawn," th:classappend="${errors?.get('title') != null} ? 'is-invalid'" required>
+                    <div class="error-text" th:if="${errors?.get('title') != null}" th:text="${errors.get('title')}"></div>
+                </div>
+                <div class="field">
+                    <label class="label" for="highlight">Teks sorotan <span class="opt">(berwarna)</span></label>
+                    <input class="input" id="highlight" name="highlight" maxlength="60" th:value="${banner.highlight}" placeholder="saatnya isi Diamonds." th:classappend="${errors?.get('highlight') != null} ? 'is-invalid'">
+                    <div class="error-text" th:if="${errors?.get('highlight') != null}" th:text="${errors.get('highlight')}"></div>
+                </div>
+            </div>
+            <div class="field">
+                <label class="label" for="description">Deskripsi</label>
+                <textarea class="textarea" id="description" name="description" maxlength="220" th:text="${banner.description}" th:classappend="${errors?.get('description') != null} ? 'is-invalid'"></textarea>
+                <div class="error-text" th:if="${errors?.get('description') != null}" th:text="${errors.get('description')}"></div>
+            </div>
+            <div class="grid-2">
+                <div class="field">
+                    <label class="label" for="gameId">Game terkait <span class="opt">(opsional)</span></label>
+                    <select class="select" id="gameId" name="gameId">
+                        <option value="">Tidak ada</option>
+                        <option th:each="g : ${games}" th:value="${g.id}" th:text="${g.name}"></option>
+                    </select>
+                    <div class="hint">Tombol diarahkan ke halaman game ini, dan logonya dipakai jika belum ada gambar.</div>
+                </div>
+                <div class="field">
+                    <label class="label" for="buttonText">Teks tombol</label>
+                    <input class="input" id="buttonText" name="buttonText" maxlength="30" th:value="${banner.buttonText}" placeholder="Top Up Sekarang" th:classappend="${errors?.get('buttonText') != null} ? 'is-invalid'">
+                    <div class="error-text" th:if="${errors?.get('buttonText') != null}" th:text="${errors.get('buttonText')}"></div>
+                </div>
+            </div>
+            <div class="field">
+                <label class="label" for="linkUrl">Tautan tombol <span class="opt">(opsional)</span></label>
+                <input class="input" id="linkUrl" name="linkUrl" th:value="${banner.linkUrl}" placeholder="/games/12, /bantuan, atau https://..." th:classappend="${errors?.get('linkUrl') != null} ? 'is-invalid'">
+                <div class="error-text" th:if="${errors?.get('linkUrl') != null}" th:text="${errors.get('linkUrl')}"></div>
+                <div class="hint">Kosongkan jika memilih game terkait. Tanpa keduanya, tombol menuju daftar game.</div>
+            </div>
+            <div class="field">
+                <span class="label">Gambar slide</span>
+                <input type="hidden" name="imageUrl" th:value="${banner.imageUrl}">
+                <div class="img-upload">
+                    <img id="pvBanner" th:src="${banner.imageUrl != null ? banner.images[0] : '/img/games/default.svg'}" alt="">
+                    <div>
+                        <label class="btn btn-sm" for="imageFile"><svg><use href="#i-plus"/></svg>Pilih foto</label>
+                        <input class="visually-hidden" type="file" id="imageFile" name="imageFile" accept="image/jpeg,image/png,image/webp" data-image-input="#pvBanner">
+                        <div class="hint">Gambar persegi JPG, PNG, atau WEBP, maksimal 2 MB.</div>
+                    </div>
+                </div>
+                <div class="error-text" th:if="${errors?.get('imageFile') != null}" th:text="${errors.get('imageFile')}"></div>
+                <label class="remove-icon"><input type="checkbox" name="showcase" value="true" th:checked="${banner.id != null and banner.imageUrl == null}"> Tanpa gambar: tampilkan kumpulan logo game populer</label>
+            </div>
+            <div class="grid-2">
+                <div class="field">
+                    <label class="label" for="sortOrder">Nomor urut</label>
+                    <input class="input" id="sortOrder" name="sortOrder" type="number" min="0" max="999" th:value="${banner.sortOrder}">
+                    <div class="hint">Angka kecil tampil lebih dulu.</div>
+                </div>
+                <div class="field" style="align-self:center">
+                    <label class="switch"><input type="checkbox" name="active" value="true" th:checked="${banner.id == null or banner.active}"><span class="track"></span>Tampilkan di halaman utama</label>
+                </div>
+            </div>
+            <div class="row mt-3">
+                <button class="btn btn-primary" type="submit"><svg><use href="#i-check"/></svg>Simpan</button>
+                <a href="/admin/banners" class="btn btn-ghost">Batal</a>
+            </div>
+        </form>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

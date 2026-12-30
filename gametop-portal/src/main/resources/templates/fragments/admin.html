@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<aside th:fragment="sidebar(active)" class="sidebar">
+    <a href="/admin" class="logo"><span class="logo-mark"><svg><use href="#i-logo"/></svg></span><b>Game<span>Top</span></b></a>
+    <div class="side-label">Ringkasan</div>
+    <a href="/admin" class="side-link" th:classappend="${active == 'dashboard'} ? 'active'"><svg><use href="#i-grid"/></svg>Dashboard</a>
+    <div class="side-label">Katalog</div>
+    <a href="/admin/games" class="side-link" th:classappend="${active == 'games'} ? 'active'"><svg><use href="#i-gamepad"/></svg>Data Game</a>
+    <a href="/admin/products" class="side-link" th:classappend="${active == 'products'} ? 'active'"><svg><use href="#i-package"/></svg>Produk Top-Up</a>
+    <a href="/admin/banners" class="side-link" th:classappend="${active == 'banners'} ? 'active'"><svg><use href="#i-image"/></svg>Banner Promo</a>
+    <div class="side-label">Transaksi</div>
+    <a href="/admin/orders" class="side-link" th:classappend="${active == 'orders'} ? 'active'"><svg><use href="#i-receipt"/></svg>Data Pesanan</a>
+    <a href="/admin/orders?verify=true" class="side-link" th:classappend="${active == 'verify'} ? 'active'"><svg><use href="#i-shield"/></svg>Verifikasi Bayar<span class="pill" th:if="${verifyCount != null and verifyCount > 0}" th:text="${verifyCount}">0</span></a>
+    <a href="/admin/orders?status=PAID" class="side-link"><svg><use href="#i-truck"/></svg>Perlu Diproses</a>
+    <a href="/admin/support" class="side-link" th:classappend="${active == 'support'} ? 'active'"><svg><use href="#i-headset"/></svg>Tiket Bantuan</a>
+    <div class="side-label">Lainnya</div>
+    <a href="/" class="side-link" target="_blank"><svg><use href="#i-external"/></svg>Lihat Website</a>
+    <a href="/profile" class="side-link"><svg><use href="#i-user"/></svg>Profil</a>
+    <div class="side-foot glass">
+        <span class="avatar" th:text="${currentUser.initials}">AD</span>
+        <div class="grow" style="min-width:0"><b style="display:block;font-size:13px" th:text="${currentUser.fullName}"></b><small class="faint" th:text="${currentUser.email}"></small></div>
+        <form action="/logout" method="post"><button class="btn btn-ghost icon-btn" type="submit" title="Keluar" aria-label="Keluar"><svg><use href="#i-logout"/></svg></button></form>
+    </div>
+</aside>
+
+<div th:fragment="top(title, subtitle)" class="admin-top">
+    <div class="row">
+        <button class="btn icon-btn menu-btn" type="button" data-sidebar-toggle aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
+        <div><h1 th:text="${title}">Judul</h1><div class="muted" th:text="${subtitle}">Sub</div></div>
+    </div>
+</div>
+</html>

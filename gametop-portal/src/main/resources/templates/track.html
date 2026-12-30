@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cek Transaksi')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: icons}"></svg>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container" style="max-width:760px">
+    <div class="page-head" style="text-align:center">
+        <h1>Cek transaksi</h1>
+        <p class="muted">Masukkan kode pesanan untuk melihat statusnya. Tidak perlu login.</p>
+    </div>
+    <form class="glass card" method="get" action="/track">
+        <div class="row wrap">
+            <div class="input-icon grow"><svg><use href="#i-hash"/></svg>
+                <input class="input mono" name="code" th:value="${code}" placeholder="GT261218ABC123" required style="text-transform:uppercase"></div>
+            <button class="btn btn-primary btn-lg" type="submit"><svg><use href="#i-search"/></svg>Lacak</button>
+        </div>
+    </form>
+
+    <div class="alert error mt-2" th:if="${notFound != null}"><svg><use href="#i-alert"/></svg><div th:text="${notFound}"></div></div>
+
+    <div class="glass card mt-2" th:if="${order != null}">
+        <div class="row between wrap mb-2">
+            <div class="mini-game"><img th:src="${order.product.game.imageUrl}" alt="">
+                <div><b th:text="${order.product.productName}"></b><div class="faint" th:text="${order.product.game.name}"></div></div></div>
+            <span class="badge" th:classappend="'tone-' + ${order.status.tone}" th:text="${order.status.label}"></span>
+        </div>
+        <dl class="kv">
+            <dt>Kode</dt><dd class="mono" th:text="${order.orderCode}"></dd>
+            <dt>Pemesan</dt><dd th:text="${order.customer.maskedName}"></dd>
+            <dt>Player ID</dt><dd class="mono" th:text="${@fmt.mask(order.gameAccount.playerId)}"></dd>
+            <dt>Dibuat</dt><dd th:text="${@fmt.dateTime(order.createdAt)}"></dd>
+            <dt>Diperbarui</dt><dd th:text="${@fmt.dateTime(order.updatedAt)}"></dd>
+            <dt>Total</dt><dd th:text="${@fmt.rupiah(order.amount)}"></dd>
+        </dl>
+        <a th:if="${currentUser != null and order.isOwnedBy(currentUser)}" th:href="@{/orders/{c}(c=${order.orderCode})}" class="btn btn-sm mt-2">Lihat detail lengkap<svg><use href="#i-arrow-right"/></svg></a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: bottomnav}"></nav>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

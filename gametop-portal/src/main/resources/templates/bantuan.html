@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pusat Bantuan')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: icons}"></svg>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container" style="max-width:1040px">
+    <section class="help-hero">
+        <span class="eyebrow">Pusat bantuan</span>
+        <h1>Ada yang bisa kami bantu?</h1>
+        <p class="muted mb-0">Cari jawabannya di bawah, cek status pesanan, atau kirim pertanyaan langsung ke Admin GameTop.</p>
+        <div class="help-cards">
+            <a href="#cek" class="help-card glass"><span class="ic"><svg><use href="#i-search"/></svg></span><b>Cek pesanan</b><span>Lihat status pakai kode pesanan.</span></a>
+            <a href="#panduan" class="help-card glass"><span class="ic"><svg><use href="#i-wallet"/></svg></span><b>Cara bayar</b><span>Panduan QRIS, VA, e-wallet, minimarket.</span></a>
+            <a href="#faq" class="help-card glass"><span class="ic"><svg><use href="#i-info"/></svg></span><b>Pertanyaan umum</b><span>Jawaban untuk kendala yang sering terjadi.</span></a>
+            <a href="#kirim" class="help-card glass"><span class="ic"><svg><use href="#i-chat"/></svg></span><b>Hubungi Admin</b><span>Kirim tiket, balasan muncul di sini.</span></a>
+        </div>
+    </section>
+
+    <section class="help-section" id="cek">
+        <div class="cta-band">
+            <div><h2>Cek status pesanan</h2><p class="muted mb-0">Kode pesanan ada di halaman riwayat transaksi, contoh GT261226ABC123.</p></div>
+            <form action="/track" method="get" class="row wrap">
+                <input class="input" name="code" placeholder="Kode pesanan" style="width:220px" required>
+                <button class="btn btn-primary" type="submit">Cek</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="help-section" id="panduan">
+        <h2>Panduan pembayaran</h2>
+        <div class="faq">
+            <details th:each="t : ${paymentTypes}">
+                <summary><span th:text="${t.label}">QRIS</span></summary>
+                <div class="ans" th:switch="${t.name()}">
+                    <p class="mb-0" th:text="${t.description}"></p>
+                    <ol th:case="'QRIS'"><li>Pilih QRIS di halaman pembayaran.</li><li>Scan kode QR dengan m-banking atau e-wallet apa pun yang mendukung QRIS.</li><li>Cek nama merchant GAMETOP dan nominal, lalu bayar. Kode QR berlaku 15 menit.</li><li>Unggah foto/screenshot bukti bayar, lalu tunggu verifikasi Admin.</li></ol>
+                    <ol th:case="'BANK_TRANSFER'"><li>Pilih bank (BCA, BNI, BRI, Mandiri, BSI, Permata).</li><li>Salin nomor virtual account yang muncul.</li><li>Transfer lewat m-banking/ATM ke menu Virtual Account sesuai nominal. Nomor VA berlaku 24 jam.</li><li>Unggah foto/screenshot bukti bayar, lalu tunggu verifikasi Admin.</li></ol>
+                    <ol th:case="'EWALLET'"><li>Pilih DANA, OVO, GoPay, ShopeePay, atau LinkAja.</li><li>Isi nomor HP yang terdaftar di e-wallet tersebut.</li><li>Buka aplikasi e-wallet dan konfirmasi tagihan dalam 15 menit.</li><li>Unggah foto/screenshot bukti bayar, lalu tunggu verifikasi Admin.</li></ol>
+                    <ol th:case="'RETAIL'"><li>Pilih Alfamart atau Indomaret.</li><li>Tunjukkan kode pembayaran ke kasir dan sebut pembayaran GAMETOP.</li><li>Bayar sesuai nominal dalam 24 jam, simpan struknya.</li><li>Unggah foto/screenshot bukti bayar, lalu tunggu verifikasi Admin.</li></ol>
+                </div>
+            </details>
+        </div>
+    </section>
+
+    <section class="help-section" id="faq">
+        <h2>Pertanyaan umum</h2>
+        <div class="faq">
+            <details><summary>Sudah bayar tapi diamond belum masuk?</summary><div class="ans">Pastikan status pesanan sudah <b>Dibayar</b> atau <b>Diproses</b>. Admin memproses pesanan yang sudah dibayar sesuai urutan. Kalau lebih dari 1 jam belum masuk, kirim tiket dengan topik "Top up belum masuk" dan sertakan kode pesanan.</div></details>
+            <details><summary>Bagaimana cara menemukan Player ID dan Server ID?</summary><div class="ans">Buka profil di dalam game. Contoh Mobile Legends: ketuk foto profil, ID tertulis seperti <span class="mono">12345678 (2001)</span>, angka dalam kurung adalah Server ID.</div></details>
+            <details><summary>Apa bedanya Diamonds, Weekly Diamond Pass, dan Starlight?</summary><div class="ans">Diamonds adalah mata uang yang langsung masuk. Weekly Diamond Pass memberi diamond bertahap setiap hari selama 7 hari. Starlight adalah langganan bulanan berisi skin dan hadiah eksklusif. Setiap game punya varian berbeda, pilih lewat tab di halaman game.</div></details>
+            <details><summary>Kode pembayaran saya kedaluwarsa, bagaimana?</summary><div class="ans">Buka pesanan dari Riwayat Transaksi lalu klik <b>Bayar Sekarang</b> untuk memilih metode lagi. Kode baru dibuat otomatis. Jangan bayar ke kode lama.</div></details>
+            <details><summary>Salah memasukkan Player ID?</summary><div class="ans">Kalau pesanan masih <b>Menunggu Pembayaran</b>, batalkan dan buat pesanan baru. Kalau sudah dibayar, segera kirim tiket ke Admin sebelum pesanan diproses.</div></details>
+            <details><summary>Bisa batalkan pesanan?</summary><div class="ans">Bisa, selama pesanan belum dibayar. Pesanan yang sudah dibayar hanya bisa dibatalkan Admin.</div></details>
+        </div>
+    </section>
+
+    <section class="help-section" id="kirim">
+        <h2>Kirim pertanyaan ke Admin</h2>
+        <div class="glass card" th:if="${currentUser == null}">
+            <p class="muted">Masuk dulu supaya Admin bisa membalas pertanyaanmu dan riwayat tiket tersimpan di akunmu.</p>
+            <a class="btn btn-primary" th:href="@{/login(next='/bantuan#kirim')}"><svg><use href="#i-login"/></svg>Masuk untuk kirim tiket</a>
+        </div>
+        <form class="glass card" th:if="${currentUser != null}" action="/bantuan/tiket" method="post" novalidate>
+            <div class="grid-2">
+                <div class="field">
+                    <label class="label" for="topic">Topik</label>
+                    <select class="select" id="topic" name="topic" th:classappend="${errors?.get('topic') != null} ? 'is-invalid'" required>
+                        <option value="">Pilih topik</option>
+                        <option th:each="t : ${topics}" th:value="${t.name()}" th:text="${t.label}" th:selected="${form != null and form.get('topic') == t.name()}"></option>
+                    </select>
+                    <div class="error-text" th:if="${errors?.get('topic') != null}" th:text="${errors.get('topic')}"></div>
+                </div>
+                <div class="field">
+                    <label class="label" for="orderCode">Kode pesanan <span class="opt">(jika ada)</span></label>
+                    <input class="input mono" id="orderCode" name="orderCode" maxlength="30" placeholder="GT261226ABC123" th:value="${form?.get('orderCode')}" th:classappend="${errors?.get('orderCode') != null} ? 'is-invalid'">
+                    <div class="error-text" th:if="${errors?.get('orderCode') != null}" th:text="${errors.get('orderCode')}"></div>
+                </div>
+            </div>
+            <div class="field">
+                <label class="label" for="message">Pesan</label>
+                <textarea class="textarea" id="message" name="message" maxlength="2000" placeholder="Ceritakan kendalanya, misalnya: sudah bayar via BCA jam 10.15 tapi diamond belum masuk." th:text="${form?.get('message')}" th:classappend="${errors?.get('message') != null} ? 'is-invalid'" required></textarea>
+                <div class="error-text" th:if="${errors?.get('message') != null}" th:text="${errors.get('message')}"></div>
+            </div>
+            <button class="btn btn-primary" type="submit"><svg><use href="#i-chat"/></svg>Kirim pertanyaan</button>
+        </form>
+    </section>
+
+    <section class="help-section" id="tiket-saya" th:if="${currentUser != null}">
+        <h2>Tiket saya</h2>
+        <div class="empty glass" th:if="${#lists.isEmpty(tickets)}">
+            <div class="ic"><svg><use href="#i-chat"/></svg></div><h3>Belum ada tiket</h3><p class="muted">Pertanyaan yang kamu kirim akan muncul di sini.</p>
+        </div>
+        <div class="glass ticket" th:each="t : ${tickets}">
+            <div class="row between wrap">
+                <div class="meta">
+                    <b class="mono" style="color:var(--text)" th:text="${t.ticketCode}">TK</b>
+                    <span th:text="${t.topic.label}"></span>
+                    <span th:if="${t.orderCode != null}">· <a class="mono" style="color:var(--accent)" th:href="@{/orders/{c}(c=${t.orderCode})}" th:text="${t.orderCode}"></a></span>
+                    <span th:text="'· ' + ${@fmt.dateTime(t.createdAt)}"></span>
+                </div>
+                <span class="badge" th:classappend="'tone-' + ${t.status.tone}" th:text="${t.status.label}"></span>
+            </div>
+            <p class="msg" th:text="${t.message}"></p>
+            <div class="reply" th:if="${t.adminReply != null}"><b th:text="'Balasan Admin · ' + ${@fmt.dateTime(t.updatedAt)}">Balasan Admin</b><span th:text="${t.adminReply}"></span></div>
+            <form class="mt-1" th:if="${t.status.name() != 'CLOSED'}" th:action="@{/bantuan/tiket/{id}/close(id=${t.id})}" method="post">
+                <button class="btn btn-ghost btn-sm" type="submit"><svg><use href="#i-check"/></svg>Masalah sudah selesai</button>
+            </form>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: bottomnav}"></nav>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

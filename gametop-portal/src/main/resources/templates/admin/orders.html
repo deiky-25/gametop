@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Data Pesanan')}"></head>
+<body class="admin-body">
+<svg th:replace="~{fragments/layout :: icons}"></svg>
+<div class="admin">
+    <aside th:replace="~{fragments/admin :: sidebar(${verify} ? 'verify' : 'orders')}"></aside>
+    <main class="admin-main">
+        <div th:replace="~{fragments/admin :: top(${verify} ? 'Verifikasi Pembayaran' : 'Data Pesanan', ${verify} ? 'Bukti pembayaran yang menunggu diperiksa, paling lama di atas.' : 'Pantau dan perbarui status pesanan customer.')}"></div>
+        <form class="toolbar" method="get">
+            <div class="input-icon"><svg><use href="#i-search"/></svg><input class="input" name="q" th:value="${q}" placeholder="Kode, nama, email, game, player ID"></div>
+            <input type="hidden" name="status" th:value="${status}">
+            <button class="btn" type="submit">Cari</button>
+            <span class="faint" th:text="${#lists.size(orders)} + ' pesanan'"></span>
+        </form>
+        <div class="chips mb-2">
+            <a class="chip" th:classappend="${status == null and !verify} ? 'active'" th:href="@{/admin/orders(q=${q})}">Semua</a>
+            <a class="chip" th:classappend="${verify} ? 'active'" href="/admin/orders?verify=true">Perlu Verifikasi<span class="count" th:if="${verifyCount > 0}" th:text="${verifyCount}"></span></a>
+            <a class="chip" th:each="s : ${statuses}" th:classappend="${status == s} ? 'active'" th:href="@{/admin/orders(status=${s}, q=${q})}" th:text="${s.label}"></a>
+        </div>
+        <div class="glass table-wrap">
+            <table class="table">
+                <thead><tr><th>Kode</th><th>Customer</th><th>Item</th><th>Tujuan</th><th>Total</th><th>Status</th><th style="text-align:right">Aksi cepat</th></tr></thead>
+                <tbody>
+                <tr th:each="o : ${orders}">
+                    <td><a class="mono" th:href="@{/admin/orders/{id}(id=${o.id})}" th:text="${o.orderCode}" style="color:var(--accent)"></a><div class="faint" style="font-size:12px" th:text="${@fmt.dateTime(o.createdAt)}"></div></td>
+                    <td><b th:text="${o.customer.fullName}"></b><div class="faint" style="font-size:12px" th:text="${o.customer.email}"></div></td>
+                    <td><div class="row" style="gap:10px"><img class="thumb" th:src="${o.product.game.imageUrl}" alt="" style="width:32px;height:32px;border-radius:8px"><div><div th:text="${o.product.productName}"></div><div class="faint" style="font-size:12px" th:text="${o.product.game.name}"></div></div></div></td>
+                    <td class="mono" th:text="${o.gameAccount.displayTarget}"></td>
+                    <td th:text="${@fmt.rupiah(o.amount)}"></td>
+                    <td><span class="badge" th:classappend="'tone-' + ${o.status.tone}" th:text="${o.status.label}"></span>
+                        <div class="mt-1" th:if="${o.payment != null and (o.payment.waitingVerification or o.payment.rejected)}"><span class="badge" th:classappend="'tone-' + ${o.payment.status.tone}" th:text="${o.payment.status.label}"></span></div></td>
+                    <td><div class="actions">
+                        <form th:if="${o.status.name() == 'PAID'}" th:action="@{/admin/orders/{id}/status(id=${o.id})}" method="post">
+                            <input type="hidden" name="status" value="PROCESSING"><input type="hidden" name="back" value="/admin/orders">
+                            <button class="btn btn-xs" type="submit"><svg><use href="#i-truck"/></svg>Proses</button></form>
+                        <form th:if="${o.status.name() == 'PROCESSING'}" th:action="@{/admin/orders/{id}/status(id=${o.id})}" method="post">
+                            <input type="hidden" name="status" value="COMPLETED"><input type="hidden" name="back" value="/admin/orders">
+                            <button class="btn btn-xs btn-success" type="submit"><svg><use href="#i-check"/></svg>Selesai</button></form>
+                        <a th:if="${o.payment != null and o.payment.waitingVerification}" th:href="@{/admin/orders/{id}(id=${o.id})}" class="btn btn-xs btn-primary"><svg><use href="#i-shield"/></svg>Periksa</a>
+                        <a th:href="@{/admin/orders/{id}(id=${o.id})}" class="btn btn-xs btn-ghost"><svg><use href="#i-eye"/></svg></a>
+                    </div></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(orders)}"><td colspan="7" class="muted" style="text-align:center;padding:40px"><span th:text="${verify} ? 'Tidak ada bukti pembayaran yang menunggu diperiksa.' : 'Tidak ada pesanan.'">Tidak ada pesanan.</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

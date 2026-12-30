@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Riwayat Transaksi')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: icons}"></svg>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div class="page-head">
+        <h1>Riwayat transaksi</h1>
+        <p class="muted">Semua pesanan milik <b th:text="${currentUser.fullName}"></b>.</p>
+    </div>
+    <div class="tiles">
+        <div class="tile glass"><div class="k">Total pesanan</div><div class="v" th:attr="data-count=${summary.total}">0</div></div>
+        <div class="tile glass"><div class="k">Total belanja</div><div class="v grad-text" th:attr="data-count=${summary.spent}" data-money>Rp0</div></div>
+        <div class="tile glass"><div class="k">Selesai</div><div class="v" th:text="${summary.completed}">0</div></div>
+        <div class="tile glass"><div class="k">Game favorit</div><div class="v" style="font-size:18px" th:text="${summary.favorite}">-</div></div>
+    </div>
+
+    <div class="chips mt-3 mb-2" data-filter-group="#txList" data-attr="status" data-empty="#txEmpty">
+        <button class="chip active" data-value="">Semua</button>
+        <button class="chip" th:each="s : ${statuses}" th:attr="data-value=${s.name()}" th:text="${s.label}"></button>
+    </div>
+
+    <div class="tx-list" id="txList" th:unless="${#lists.isEmpty(orders)}">
+        <a class="tx glass" th:each="o : ${orders}" th:href="@{/orders/{c}(c=${o.orderCode})}" th:attr="data-status=${o.status.name()}">
+            <img th:src="${o.product.game.imageUrl}" alt="">
+            <div><div class="t" th:text="${o.product.productName}">Item</div><div class="s" th:text="${o.product.game.name + ' · ' + o.gameAccount.displayTarget}"></div></div>
+            <div class="hide-sm"><div class="s">Kode</div><div class="mono" th:text="${o.orderCode}"></div></div>
+            <div class="hide-sm"><div class="s" th:text="${@fmt.dateTime(o.createdAt)}"></div><div class="amt" th:text="${@fmt.rupiah(o.amount)}"></div></div>
+            <span class="badge" th:classappend="'tone-' + ${o.status.tone}" th:text="${o.status.label}"></span>
+        </a>
+    </div>
+    <div class="empty glass" id="txEmpty" th:hidden="${!#lists.isEmpty(orders)}">
+        <div class="ic"><svg><use href="#i-receipt"/></svg></div>
+        <h3>Belum ada transaksi</h3>
+        <p class="muted">Yuk mulai top up game favoritmu.</p>
+        <a href="/#catalog" class="btn btn-primary mt-2"><svg><use href="#i-zap"/></svg>Top Up Sekarang</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: bottomnav}"></nav>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

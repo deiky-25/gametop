@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${game.name})}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: icons}"></svg>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<section class="game-hero">
+    <div class="bg" th:style="'background-image:url(' + ${game.imageUrl} + ')'"></div>
+    <div class="container inner">
+        <img class="poster" th:src="${game.imageUrl}" th:alt="${game.name}">
+        <div>
+            <div class="breadcrumb"><a href="/">Beranda</a><span>/</span><a href="/games">Katalog</a><span>/</span><span th:text="${game.name}">Game</span></div>
+            <h1 th:text="${game.name}">Game</h1>
+            <div class="meta">
+                <span class="badge plain tone-primary" th:text="${game.category}">MOBA</span>
+                <span class="muted" th:text="${game.publisher}">Publisher</span>
+                <span class="faint">·</span>
+                <span class="currency-badge"><img th:src="${game.currencyIconUrl}" alt=""><span th:text="${game.currencyName}">Diamonds</span></span>
+            </div>
+            <p class="muted mt-1 mb-0" style="max-width:640px" th:text="${game.description}">Deskripsi</p>
+        </div>
+    </div>
+</section>
+
+<main class="container">
+    <form id="topupForm" action="/checkout" method="get" class="topup-layout" novalidate>
+        <input type="hidden" name="gameId" th:value="${game.id}">
+        <div>
+            <!-- Langkah 1: akun -->
+            <div class="glass card">
+                <h2 class="card-title"><span class="num">1</span>Data akun</h2>
+                <div class="saved-ids" th:unless="${#lists.isEmpty(savedAccounts)}">
+                    <div class="label">Pakai ID yang pernah dipakai</div>
+                    <div class="chips">
+                        <button type="button" class="chip saved-id" th:each="a : ${savedAccounts}"
+                                th:attr="data-player=${a.playerId},data-server=${a.serverId ?: ''},data-nick=${a.nickname ?: ''}">
+                            <svg><use href="#i-user"/></svg>
+                            <span th:text="${a.nickname != null and !#strings.isEmpty(a.nickname)} ? ${a.nickname + ' · ' + a.displayTarget} : ${a.displayTarget}">ID</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="field">
+                        <label class="label" for="playerId">Player ID</label>
+                        <div class="input-icon"><svg><use href="#i-hash"/></svg>
+                            <input class="input" id="playerId" name="playerId" placeholder="contoh: 12345678" maxlength="30"
+                                   th:value="${form?.get('playerId')}" th:classappend="${errors?.get('playerId') != null} ? 'is-invalid'" required></div>
+                        <div class="error-text" th:if="${errors?.get('playerId') != null}" th:text="${errors.get('playerId')}"></div>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="serverId">Server ID <span class="opt">(jika ada)</span></label>
+                        <div class="input-icon"><svg><use href="#i-server"/></svg>
+                            <input class="input" id="serverId" name="serverId" placeholder="contoh: 2001" maxlength="30"
+                                   th:value="${form?.get('serverId')}" th:classappend="${errors?.get('serverId') != null} ? 'is-invalid'"></div>
+                        <div class="error-text" th:if="${errors?.get('serverId') != null}" th:text="${errors.get('serverId')}"></div>
+                    </div>
+                </div>
+                <div class="field mb-0">
+                    <label class="label" for="nickname">Nickname <span class="opt">(opsional)</span></label>
+                    <div class="input-icon"><svg><use href="#i-user"/></svg>
+                        <input class="input" id="nickname" name="nickname" placeholder="Nama karakter di game" maxlength="100" th:value="${form?.get('nickname')}"></div>
+                    <div class="hint">Pastikan Player ID benar. Kesalahan input menjadi tanggung jawab pembeli.</div>
+                </div>
+            </div>
+
+            <!-- Langkah 2: produk per varian -->
+            <div class="glass card mt-2">
+                <div class="row between wrap">
+                    <h2 class="card-title"><span class="num">2</span>Pilih produk</h2>
+                    <span class="faint" th:text="${#lists.size(products)} + ' pilihan'"></span>
+                </div>
+                <div class="error-text mb-2" th:if="${errors?.get('productId') != null}" th:text="${errors.get('productId')}"></div>
+                <div class="variant-tabs" role="tablist" th:if="${variants.size() > 1}">
+                    <button type="button" class="active" data-variant-tab="">Semua</button>
+                    <button type="button" th:each="v : ${variants}" th:attr="data-variant-tab=${v.key}">
+                        <img th:src="${v.value[0].icon}" alt=""><span th:text="${v.key}">Diamonds</span>
+                    </button>
+                </div>
+                <div class="variant-group" th:each="v : ${variants}" th:attr="data-variant=${v.key}">
+                    <h3 class="variant-title"><img th:src="${v.value[0].icon}" alt=""><span th:text="${v.key}">Diamonds</span></h3>
+                    <div class="products">
+                        <label class="product" th:each="p : ${v.value}">
+                            <input type="radio" name="productId" th:value="${p.id}"
+                                   th:attr="data-price=${p.price}, data-name=${p.productName}, data-icon=${p.icon}"
+                                   th:checked="${form != null and form.get('productId') != null and #strings.toString(form.get('productId')) == #strings.toString(p.id)}">
+                            <span class="box">
+                                <img class="icon" th:src="${p.icon}" alt="" loading="lazy">
+                                <span class="pname" th:text="${p.productName}">86 Diamonds</span>
+                                <span class="nominal" th:if="${p.nominal != p.productName}" th:text="${p.nominal}">78 + 8 bonus</span>
+                                <span class="price" th:text="${@fmt.rupiah(p.price)}">Rp22.000</span>
+                                <span class="check"><svg><use href="#i-check"/></svg></span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+                <div class="alert info" th:if="${#lists.isEmpty(products)}"><svg><use href="#i-info"/></svg>Belum ada produk aktif untuk game ini.</div>
+            </div>
+
+            <!-- Langkah 3: kontak -->
+            <div class="glass card mt-2">
+                <h2 class="card-title"><span class="num">3</span>Nomor WhatsApp</h2>
+                <div class="field mb-0">
+                    <label class="label" for="contactPhone">Nomor HP aktif</label>
+                    <div class="input-icon"><svg><use href="#i-phone"/></svg>
+                        <input class="input" id="contactPhone" name="contactPhone" type="tel" inputmode="numeric" placeholder="081234567890" maxlength="16"
+                               th:value="${form?.get('contactPhone') ?: profilePhone}" th:classappend="${errors?.get('contactPhone') != null} ? 'is-invalid'" required></div>
+                    <div class="error-text" th:if="${errors?.get('contactPhone') != null}" th:text="${errors.get('contactPhone')}"></div>
+                    <div class="hint">Bukti transaksi dan info status pesanan dikirim ke nomor ini.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ringkasan -->
+        <aside class="sticky">
+            <div class="glass card">
+                <h2 class="card-title"><span class="num">4</span>Ringkasan</h2>
+                <div class="mini-game mb-2">
+                    <img th:src="${game.imageUrl}" alt="">
+                    <div><b th:text="${game.name}">Game</b><div class="faint" th:text="${game.publisher}">Pub</div></div>
+                </div>
+                <div class="summary-row"><span>Akun tujuan</span><span id="sumPlayer">—</span></div>
+                <div class="summary-row"><span>Item</span><span class="sum-item"><img id="sumIcon" alt="" hidden><span id="sumProduct">—</span></span></div>
+                <div class="summary-row"><span>Harga</span><span id="sumPrice">—</span></div>
+                <div class="total-row"><span class="muted">Total</span><span class="amount" style="color:var(--accent)" id="sumTotal">Rp0</span></div>
+                <button type="submit" class="btn btn-primary btn-lg btn-block mt-1" id="checkoutBtn" disabled>
+                    <svg><use href="#i-zap"/></svg>Beli Sekarang
+                </button>
+                <p class="hint" style="text-align:center" th:if="${currentUser == null}">Kamu akan diminta login sebelum checkout.</p>
+                <div class="secure"><svg><use href="#i-shield"/></svg>Bayar via QRIS, VA, e-wallet, atau minimarket</div>
+            </div>
+        </aside>
+    </form>
+
+    <section class="section" th:unless="${#lists.isEmpty(related)}">
+        <div class="section-head"><div><h2 class="section-title">Game lain di kategori ini</h2></div></div>
+        <div class="games-grid">
+            <th:block th:each="g : ${related}"><a th:replace="~{fragments/layout :: gameCard(${g}, ${prices})}"></a></th:block>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: bottomnav}"></nav>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

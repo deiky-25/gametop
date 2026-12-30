@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Data Game')}"></head>
+<body class="admin-body">
+<svg th:replace="~{fragments/layout :: icons}"></svg>
+<div class="admin">
+    <aside th:replace="~{fragments/admin :: sidebar('games')}"></aside>
+    <main class="admin-main">
+        <div th:replace="~{fragments/admin :: top('Data Game', 'Tambah, ubah, nonaktifkan, atau hapus game.')}"></div>
+        <div class="toolbar">
+            <form method="get" class="input-icon"><svg><use href="#i-search"/></svg><input class="input" name="q" th:value="${q}" placeholder="Cari game / publisher"></form>
+            <span class="faint" th:text="${#lists.size(games)} + ' game'"></span>
+            <a href="/admin/games/new" class="btn btn-primary" style="margin-left:auto"><svg><use href="#i-plus"/></svg>Tambah Game</a>
+        </div>
+        <div class="glass table-wrap">
+            <table class="table">
+                <thead><tr><th>Game</th><th>Kategori</th><th>Harga mulai</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead>
+                <tbody>
+                <tr th:each="g : ${games}">
+                    <td><div class="row"><img class="thumb" th:src="${g.imageUrl}" alt=""><div><b th:text="${g.name}"></b><div class="faint" style="font-size:12px" th:text="${g.publisher}"></div></div></div></td>
+                    <td><span class="badge plain tone-muted" th:text="${g.category}"></span></td>
+                    <td th:text="${prices.get(g.id) != null ? @fmt.rupiah(prices.get(g.id)) : '-'}"></td>
+                    <td>
+                        <form th:action="@{/admin/games/{id}/toggle(id=${g.id})}" method="post">
+                            <label class="switch"><input type="checkbox" th:checked="${g.active}" data-autosubmit><span class="track"></span><span class="faint" style="font-size:12px" th:text="${g.active} ? 'Aktif' : 'Nonaktif'"></span></label>
+                        </form>
+                    </td>
+                    <td><div class="actions">
+                        <a th:href="@{/admin/products(gameId=${g.id})}" class="btn btn-xs" title="Produk"><svg><use href="#i-package"/></svg>Produk</a>
+                        <a th:href="@{/admin/games/{id}/edit(id=${g.id})}" class="btn btn-xs"><svg><use href="#i-edit"/></svg>Ubah</a>
+                        <form th:action="@{/admin/games/{id}/delete(id=${g.id})}" method="post" th:attr="data-confirm='Hapus game ' + ${g.name} + '? Produknya ikut terhapus.'">
+                            <button class="btn btn-xs btn-danger" type="submit"><svg><use href="#i-trash"/></svg></button>
+                        </form>
+                    </div></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

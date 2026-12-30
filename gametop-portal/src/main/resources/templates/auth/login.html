@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Masuk')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: icons}"></svg>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div class="auth-wrap">
+    <aside th:replace="~{fragments/auth-art :: art('Masuk ke akun', 'GameTop', 'Riwayat pesanan dan profil kamu tersimpan di akun. Tanpa akun kamu tetap bisa cek status pesanan lewat kode pesanan.')}"></aside>
+    <section class="auth-form">
+        <div class="auth-card">
+            <h1>Masuk</h1>
+            <p class="muted">Belum punya akun? <a th:href="@{/register(next=${next})}" style="color:var(--accent);font-weight:500">Daftar gratis</a></p>
+            <div class="alert error mt-2" th:if="${error != null}"><svg><use href="#i-alert"/></svg><div th:text="${error}"></div></div>
+            <form method="post" action="/login" class="mt-3">
+                <input type="hidden" name="next" th:value="${next}">
+                <div class="field">
+                    <label class="label" for="email">Email</label>
+                    <div class="input-icon"><svg><use href="#i-mail"/></svg><input class="input" id="email" name="email" type="email" th:value="${email}" placeholder="kamu@email.com" required autofocus autocomplete="email"></div>
+                </div>
+                <div class="field">
+                    <label class="label" for="password">Password</label>
+                    <div class="input-icon"><svg><use href="#i-lock"/></svg><input class="input" id="password" name="password" type="password" placeholder="••••••••" required autocomplete="current-password">
+                        <button type="button" class="toggle-pass" aria-label="Tampilkan password"><svg><use href="#i-eye"/></svg></button></div>
+                </div>
+                <button class="btn btn-primary btn-lg btn-block mt-1" type="submit"><svg><use href="#i-login"/></svg>Masuk</button>
+            </form>
+        </div>
+    </section>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

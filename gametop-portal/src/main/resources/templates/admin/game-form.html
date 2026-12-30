@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${game.id == null ? 'Tambah Game' : 'Ubah Game'})}"></head>
+<body class="admin-body">
+<svg th:replace="~{fragments/layout :: icons}"></svg>
+<div class="admin">
+    <aside th:replace="~{fragments/admin :: sidebar('games')}"></aside>
+    <main class="admin-main">
+        <div th:replace="~{fragments/admin :: top(${game.id == null ? 'Tambah Game' : 'Ubah Game'}, 'Lengkapi informasi game di bawah.')}"></div>
+        <div class="alert error mb-2" th:if="${formError != null}"><svg><use href="#i-alert"/></svg><div th:text="${formError}"></div></div>
+        <form class="form-grid" method="post" action="/admin/games/save" enctype="multipart/form-data" novalidate>
+            <input type="hidden" name="id" th:value="${game.id}">
+            <div class="glass card">
+                <div class="field">
+                    <label class="label" for="name">Nama game</label>
+                    <input class="input" id="name" name="name" th:value="${game.name}" data-preview-text="#pvName" th:classappend="${errors?.get('name') != null} ? 'is-invalid'" required>
+                    <div class="error-text" th:if="${errors?.get('name') != null}" th:text="${errors.get('name')}"></div>
+                </div>
+                <div class="grid-2">
+                    <div class="field">
+                        <label class="label" for="publisher">Publisher</label>
+                        <input class="input" id="publisher" name="publisher" th:value="${game.publisher}" th:classappend="${errors?.get('publisher') != null} ? 'is-invalid'" required>
+                        <div class="error-text" th:if="${errors?.get('publisher') != null}" th:text="${errors.get('publisher')}"></div>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="category">Kategori</label>
+                        <input class="input" id="category" name="category" list="catList" th:value="${game.category}" th:classappend="${errors?.get('category') != null} ? 'is-invalid'" required>
+                        <datalist id="catList"><option th:each="c : ${categories}" th:value="${c}"></option></datalist>
+                        <div class="error-text" th:if="${errors?.get('category') != null}" th:text="${errors.get('category')}"></div>
+                    </div>
+                </div>
+                <div class="field">
+                    <span class="label">Logo game</span>
+                    <input type="hidden" name="imageUrl" th:value="${game.imageUrl}">
+                    <div class="img-upload">
+                        <img id="pvLogo" th:src="${game.imageUrl ?: '/img/games/default.svg'}" alt="">
+                        <div>
+                            <label class="btn btn-sm" for="imageFile"><svg><use href="#i-plus"/></svg>Pilih foto</label>
+                            <input class="visually-hidden" type="file" id="imageFile" name="imageFile" accept="image/jpeg,image/png,image/webp" data-image-input="#pvLogo,#pvImg">
+                            <div class="hint">JPG, PNG, atau WEBP persegi, maksimal 2 MB.</div>
+                        </div>
+                    </div>
+                    <div class="error-text" th:if="${errors?.get('imageFile') != null}" th:text="${errors.get('imageFile')}"></div>
+                </div>
+                <div class="grid-2">
+                    <div class="field">
+                        <label class="label" for="currencyName">Nama mata uang</label>
+                        <input class="input" id="currencyName" name="currencyName" th:value="${game.currencyName}" placeholder="Diamonds / UC / Genesis Crystal" th:classappend="${errors?.get('currencyName') != null} ? 'is-invalid'" required>
+                        <div class="error-text" th:if="${errors?.get('currencyName') != null}" th:text="${errors.get('currencyName')}"></div>
+                    </div>
+                    <div class="field">
+                        <span class="label">Ikon mata uang</span>
+                        <input type="hidden" name="currencyIcon" th:value="${game.currencyIcon}">
+                        <div class="img-upload small">
+                            <img id="pvCur" th:src="${game.currencyIcon ?: '/img/currency/coin.svg'}" alt="">
+                            <div>
+                                <label class="btn btn-sm" for="currencyIconFile"><svg><use href="#i-plus"/></svg>Pilih foto</label>
+                                <input class="visually-hidden" type="file" id="currencyIconFile" name="currencyIconFile" accept="image/jpeg,image/png,image/webp" data-image-input="#pvCur">
+                            </div>
+                        </div>
+                        <div class="error-text" th:if="${errors?.get('currencyIconFile') != null}" th:text="${errors.get('currencyIconFile')}"></div>
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="label" for="description">Deskripsi</label>
+                    <textarea class="textarea" id="description" name="description" th:text="${game.description}"></textarea>
+                </div>
+                <label class="switch"><input type="checkbox" name="active" value="true" th:checked="${game.id == null or game.active}"><span class="track"></span>Tampilkan di katalog (aktif)</label>
+                <div class="row mt-3">
+                    <button class="btn btn-primary" type="submit"><svg><use href="#i-check"/></svg>Simpan</button>
+                    <a href="/admin/games" class="btn btn-ghost">Batal</a>
+                </div>
+            </div>
+            <div class="glass card">
+                <div class="label">Pratinjau kartu</div>
+                <div class="game-card preview-card">
+                    <div class="cover"><img id="pvImg" th:src="${game.imageUrl ?: '/img/games/default.svg'}" alt=""></div>
+                    <div class="info"><div class="name" id="pvName" th:text="${game.name ?: 'Nama game'}">Nama game</div><div class="pub">Pratinjau</div></div>
+                </div>
+            </div>
+        </form>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

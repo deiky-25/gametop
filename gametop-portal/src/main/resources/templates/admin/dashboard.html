@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard Admin')}"></head>
+<body class="admin-body">
+<svg th:replace="~{fragments/layout :: icons}"></svg>
+<div class="admin">
+    <aside th:replace="~{fragments/admin :: sidebar('dashboard')}"></aside>
+    <main class="admin-main">
+        <div th:replace="~{fragments/admin :: top('Dashboard', 'Ringkasan performa GameTop hari ini.')}"></div>
+
+        <div class="kpis">
+            <div class="kpi glass"><div class="ic ic-violet"><svg><use href="#i-trend"/></svg></div>
+                <div class="v" th:attr="data-count=${stats.revenue()}" data-money>Rp0</div><div class="k">Total pendapatan</div></div>
+            <div class="kpi glass"><div class="ic ic-cyan"><svg><use href="#i-receipt"/></svg></div>
+                <div class="v" th:attr="data-count=${stats.totalOrders()}">0</div><div class="k">Total pesanan</div></div>
+            <div class="kpi glass"><div class="ic ic-amber"><svg><use href="#i-truck"/></svg></div>
+                <div class="v" th:attr="data-count=${stats.pendingWork()}">0</div><div class="k">Perlu diproses</div></div>
+            <div class="kpi glass"><div class="ic ic-pink"><svg><use href="#i-users"/></svg></div>
+                <div class="v" th:attr="data-count=${stats.totalCustomers()}">0</div><div class="k">Customer</div></div>
+        </div>
+
+        <div class="dash-grid">
+            <div class="glass card">
+                <div class="row between"><h3 class="card-title">Pendapatan 14 hari terakhir</h3><span class="badge plain tone-success">Live</span></div>
+                <svg class="chart" id="revenueChart" th:attr="data-series=${revenueJson}" preserveAspectRatio="none"></svg>
+            </div>
+            <div class="glass card">
+                <h3 class="card-title">Status pesanan</h3>
+                <div class="donut-wrap">
+                    <svg class="donut" id="statusDonut" viewBox="0 0 160 160" th:attr="data-series=${statusJson}"></svg>
+                    <div class="legend">
+                        <div th:each="e : ${stats.ordersByStatus()}"><i th:style="'background:' + ${statusColors.get(e.key)}"></i><span th:text="${e.key.label}"></span><b th:text="${e.value}"></b></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dash-grid">
+            <div class="glass" style="padding:0">
+                <div class="row between" style="padding:18px 20px 4px"><h3 class="card-title mb-0">Pesanan terbaru</h3><a href="/admin/orders" class="btn btn-sm">Lihat semua<svg><use href="#i-arrow-right"/></svg></a></div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Kode</th><th>Customer</th><th>Item</th><th>Total</th><th>Status</th></tr></thead>
+                        <tbody>
+                        <tr th:each="o : ${stats.recentOrders()}" style="cursor:pointer" th:attr="data-href=@{/admin/orders/{id}(id=${o.id})}">
+                            <td class="mono" th:text="${o.orderCode}"></td>
+                            <td th:text="${o.customer.fullName}"></td>
+                            <td><div class="row" style="gap:10px"><img class="thumb" th:src="${o.product.game.imageUrl}" alt="" style="width:32px;height:32px;border-radius:8px"><span th:text="${o.product.productName}"></span></div></td>
+                            <td th:text="${@fmt.rupiah(o.amount)}"></td>
+                            <td><span class="badge" th:classappend="'tone-' + ${o.status.tone}" th:text="${o.status.label}"></span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="glass card">
+                <h3 class="card-title">Game terlaris</h3>
+                <div class="bars" th:unless="${#maps.isEmpty(stats.topGames())}" th:with="maxV=${stats.topGames().values().iterator().next()}">
+                    <div class="bar-row" th:each="g : ${stats.topGames()}">
+                        <div class="top"><span th:text="${g.key}"></span><b th:text="${g.value}"></b></div>
+                        <div class="track"><div class="fill" th:attr="data-width=${g.value * 100 / maxV} + '%'"></div></div>
+                    </div>
+                </div>
+                <h3 class="card-title mt-3">Katalog</h3>
+                <div class="summary-row"><span>Game aktif</span><span th:text="${stats.activeGames()} + ' / ' + ${stats.totalGames()}"></span></div>
+                <div class="summary-row"><span>Produk top-up</span><span th:text="${stats.totalProducts()}"></span></div>
+                <div class="summary-row" th:each="c : ${perCategory}"><span th:text="${c.key}"></span><span th:text="${c.value} + ' game'"></span></div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

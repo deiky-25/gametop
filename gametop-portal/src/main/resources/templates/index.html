@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Top Up Game Online')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: icons}"></svg>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <!-- ===== Hero: carousel banner promo/event (diatur Admin di menu Banner Promo) ===== -->
+    <section class="hero">
+        <div class="container">
+            <th:block th:with="total=${#lists.size(banners)}">
+            <div class="hero-slider" data-slider th:if="${total > 0}" aria-roledescription="carousel" aria-label="Promo dan event">
+                <div class="hero-track">
+                    <div class="hero-card" th:each="b, st : ${banners}" th:classappend="${b.theme.cssClass}"
+                         role="group" aria-roledescription="slide" th:attr="aria-label=${st.count} + ' dari ' + ${st.size}">
+                        <div class="hero-text">
+                            <span class="pill" th:if="${b.tag != null}" th:text="${b.tag}">Event</span>
+                            <h1><th:block th:text="${b.title}">Judul</th:block> <span th:if="${b.highlight != null}" th:text="${b.highlight}">sorotan</span></h1>
+                            <p th:if="${b.description != null}" th:text="${b.description}"></p>
+                            <div class="actions">
+                                <a th:href="${b.linkUrl}" class="btn btn-white btn-lg" th:text="${b.buttonText}">Top Up Sekarang</a>
+                                <a href="/track" class="btn btn-outline btn-lg" th:if="${st.first}">Cek Pesanan</a>
+                            </div>
+                        </div>
+                        <div class="hero-covers" aria-hidden="true" th:if="${b.showcase}">
+                            <img src="/img/games/mlbb.webp" alt=""><img src="/img/games/free-fire.webp" alt=""><img src="/img/games/genshin-impact.webp" alt="">
+                            <img src="/img/games/pubg-mobile.webp" alt=""><img src="/img/games/honkai-star-rail.webp" alt=""><img src="/img/games/roblox.webp" alt="">
+                        </div>
+                        <div class="hero-art" aria-hidden="true" th:if="${#lists.size(b.images) == 1}"><img th:src="${b.imageUrl}" alt=""></div>
+                        <div class="hero-stack" aria-hidden="true" th:if="${#lists.size(b.images) > 1}"><img th:each="img : ${b.images}" th:src="${img}" alt=""></div>
+                    </div>
+                </div>
+                <th:block th:if="${total > 1}">
+                    <button class="hero-nav prev" type="button" data-slide-prev aria-label="Slide sebelumnya"><svg><use href="#i-chevron-left"/></svg></button>
+                    <button class="hero-nav next" type="button" data-slide-next aria-label="Slide berikutnya"><svg><use href="#i-chevron-right"/></svg></button>
+                    <div class="hero-dots">
+                        <button type="button" th:each="b, st : ${banners}" th:attr="data-slide-to=${st.index},aria-label='Ke slide ' + ${st.count}"></button>
+                    </div>
+                </th:block>
+            </div>
+            </th:block>
+            <div class="features">
+                <div class="feature glass"><div class="ic"><svg><use href="#i-zap"/></svg></div><div><b>Proses otomatis</b><small>Pesanan diproses setelah pembayaran terkonfirmasi.</small></div></div>
+                <div class="feature glass"><div class="ic"><svg><use href="#i-shield"/></svg></div><div><b>Pembayaran lengkap</b><small>QRIS, virtual account 6 bank, 5 e-wallet, minimarket.</small></div></div>
+                <div class="feature glass"><div class="ic"><svg><use href="#i-headset"/></svg></div><div><b>Pusat bantuan</b><small>Kirim pertanyaan, Admin membalas di akunmu.</small></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Populer ===== -->
+    <section class="section" style="padding-bottom:10px">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <h2 class="section-title">Game populer</h2>
+                    <p class="section-sub">Diurutkan dari jumlah pesanan yang masuk.</p>
+                </div>
+            </div>
+            <div class="popular-grid" th:if="${!#lists.isEmpty(popular)}">
+                <a th:each="g, st : ${popular}" th:href="@{/games/{id}/{slug}(id=${g.id}, slug=${g.slug})}" class="pop-card glass">
+                    <span class="rank" th:text="${st.count}">1</span>
+                    <img th:src="${g.imageUrl}" th:alt="${g.name}">
+                    <div><div class="t" th:text="${g.name}">Game</div><div class="s" th:text="${g.publisher}">Pub</div></div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Katalog ===== -->
+    <section class="section" id="catalog">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <h2 class="section-title">Semua game</h2>
+                    <p class="section-sub" th:text="${#lists.size(games)} + ' game, ' + ${stats.products} + ' pilihan produk.'">34 game</p>
+                </div>
+                <div class="input-icon" style="min-width:260px">
+                    <svg><use href="#i-search"/></svg>
+                    <input class="input" id="catalogSearch" type="search" placeholder="Cari di daftar ini" aria-label="Filter game">
+                </div>
+            </div>
+            <div class="chips mb-2" data-filter-group="#gamesGrid" data-search="#catalogSearch" data-empty="#gamesEmpty">
+                <button class="chip active" data-value="">Semua</button>
+                <button class="chip" th:each="c : ${categories}" th:attr="data-value=${c}" th:text="${c}">MOBA</button>
+            </div>
+            <div class="empty glass" th:if="${#lists.isEmpty(games)}">
+                <div class="ic"><svg><use href="#i-gamepad"/></svg></div>
+                <h3>Katalog masih kosong</h3><p class="muted">Admin belum menambahkan game.</p>
+            </div>
+            <div class="games-grid" id="gamesGrid">
+                <th:block th:each="g : ${games}"><a th:replace="~{fragments/layout :: gameCard(${g}, ${prices})}"></a></th:block>
+            </div>
+            <div class="empty glass mt-2" id="gamesEmpty" hidden>
+                <div class="ic"><svg><use href="#i-search"/></svg></div>
+                <h3>Tidak ada yang cocok</h3><p class="muted">Coba kata kunci atau kategori lain.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Cara top up ===== -->
+    <section class="section">
+        <div class="container">
+            <div class="section-head"><div><h2 class="section-title">Cara top up</h2></div></div>
+            <div class="steps">
+                <div class="step glass"><div class="ic"><svg><use href="#i-gamepad"/></svg></div><h3>Pilih game</h3><p>Klik game dari daftar di atas, atau cari lewat kolom pencarian.</p></div>
+                <div class="step glass"><div class="ic"><svg><use href="#i-hash"/></svg></div><h3>Isi data</h3><p>Player ID (dan Server ID bila perlu), pilih produk, isi nomor WhatsApp.</p></div>
+                <div class="step glass"><div class="ic"><svg><use href="#i-wallet"/></svg></div><h3>Bayar</h3><p>QRIS, virtual account BCA/BNI/BRI/Mandiri, e-wallet, atau bayar di Alfamart/Indomaret.</p></div>
+                <div class="step glass"><div class="ic"><svg><use href="#i-check"/></svg></div><h3>Tunggu diproses</h3><p>Status pesanan bisa dicek kapan saja pakai kode pesanan.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+        <div class="container">
+            <div class="cta-band">
+                <div>
+                    <h2>Sudah bayar tapi belum masuk?</h2>
+                    <p class="muted mb-0">Cek status pakai kode pesanan, atau <a href="/bantuan" style="color:var(--accent);font-weight:600">hubungi bantuan</a>.</p>
+                </div>
+                <form action="/track" method="get" class="row wrap">
+                    <input class="input" name="code" placeholder="Kode pesanan" style="width:220px" required>
+                    <button class="btn btn-primary" type="submit">Cek</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: bottomnav}"></nav>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

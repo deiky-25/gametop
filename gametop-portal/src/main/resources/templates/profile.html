@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Profil')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: icons}"></svg>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container" style="max-width:980px">
+    <div class="page-head">
+        <div class="row">
+            <span class="avatar lg" th:text="${currentUser.initials}">GT</span>
+            <div>
+                <h1 class="mb-0" th:text="${currentUser.fullName}">Nama</h1>
+                <div class="row" style="gap:8px"><span class="badge plain tone-primary" th:text="${currentUser.role.label}"></span><span class="muted" th:text="${currentUser.email}"></span></div>
+            </div>
+        </div>
+    </div>
+    <div class="tiles mb-2" th:if="${summary != null}">
+        <div class="tile glass"><div class="k">Total pesanan</div><div class="v" th:attr="data-count=${summary.total}">0</div></div>
+        <div class="tile glass"><div class="k">Total belanja</div><div class="v grad-text" th:attr="data-count=${summary.spent}" data-money>Rp0</div></div>
+        <div class="tile glass"><div class="k">Selesai</div><div class="v" th:text="${summary.completed}">0</div></div>
+        <div class="tile glass"><div class="k">Bergabung</div><div class="v" style="font-size:18px" th:text="${@fmt.dateTime(currentUser.createdAt)}"></div></div>
+    </div>
+    <div class="split">
+        <form class="glass card" method="post" action="/profile">
+            <h3 class="card-title"><svg width="20" height="20"><use href="#i-user"/></svg>Data profil</h3>
+            <div class="field">
+                <label class="label" for="fullName">Nama lengkap</label>
+                <input class="input" id="fullName" name="fullName" th:value="${currentUser.fullName}" th:classappend="${errors?.get('fullName') != null} ? 'is-invalid'" required>
+                <div class="error-text" th:if="${errors?.get('fullName') != null}" th:text="${errors.get('fullName')}"></div>
+            </div>
+            <div class="field">
+                <label class="label" for="phoneNumber">No. HP</label>
+                <input class="input" id="phoneNumber" name="phoneNumber" th:value="${currentUser.phoneNumber}" th:classappend="${errors?.get('phoneNumber') != null} ? 'is-invalid'" placeholder="081234567890">
+                <div class="error-text" th:if="${errors?.get('phoneNumber') != null}" th:text="${errors.get('phoneNumber')}"></div>
+            </div>
+            <div class="field"><label class="label">Email</label><input class="input" th:value="${currentUser.email}" disabled></div>
+            <button class="btn btn-primary" type="submit"><svg><use href="#i-check"/></svg>Simpan Profil</button>
+        </form>
+        <form class="glass card" method="post" action="/profile/password">
+            <h3 class="card-title"><svg width="20" height="20"><use href="#i-lock"/></svg>Ganti password</h3>
+            <div class="field">
+                <label class="label" for="oldPassword">Password lama</label>
+                <input class="input" id="oldPassword" name="oldPassword" type="password" required th:classappend="${errors?.get('oldPassword') != null} ? 'is-invalid'">
+                <div class="error-text" th:if="${errors?.get('oldPassword') != null}" th:text="${errors.get('oldPassword')}"></div>
+            </div>
+            <div class="field">
+                <label class="label" for="newPassword">Password baru</label>
+                <input class="input" id="newPassword" name="newPassword" type="password" required data-strength th:classappend="${errors?.get('newPassword') != null} ? 'is-invalid'">
+                <div class="strength"><i></i><i></i><i></i><i></i></div>
+                <div class="error-text" th:if="${errors?.get('newPassword') != null}" th:text="${errors.get('newPassword')}"></div>
+            </div>
+            <button class="btn" type="submit"><svg><use href="#i-refresh"/></svg>Ganti password</button>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: bottomnav}"></nav>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

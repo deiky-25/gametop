@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Checkout')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: icons}"></svg>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container" style="max-width:860px">
+    <div class="page-head">
+        <a th:href="@{/games/{id}(id=${order.product.game.id})}" class="btn btn-ghost btn-sm"><svg><use href="#i-arrow-left"/></svg>Ubah pesanan</a>
+        <h1>Konfirmasi pesanan</h1>
+        <p class="muted">Periksa kembali detail sebelum pesanan dibuat. Harga dikunci saat pesanan disimpan.</p>
+    </div>
+    <div class="split">
+        <div class="glass card">
+            <div class="mini-game mb-2">
+                <img th:src="${order.product.game.imageUrl}" alt="">
+                <div><b th:text="${order.product.game.name}">Game</b><div class="faint" th:text="${order.product.game.publisher}"></div></div>
+            </div>
+            <dl class="kv">
+                <dt>Item</dt><dd><span class="sum-item" style="justify-content:flex-start"><img th:src="${order.product.icon}" alt=""><span th:text="${order.product.productName}">86 Diamonds</span></span></dd>
+                <dt>Jenis</dt><dd th:text="${order.product.variant}">Diamonds</dd>
+                <dt>Isi</dt><dd th:text="${order.product.nominal}"></dd>
+                <dt>Player ID</dt><dd class="mono" th:text="${order.gameAccount.playerId}"></dd>
+                <dt>Server ID</dt><dd class="mono" th:text="${order.gameAccount.serverId ?: '-'}"></dd>
+                <dt>Nickname</dt><dd th:text="${order.gameAccount.nickname ?: '-'}"></dd>
+                <dt>Pemesan</dt><dd th:text="${order.customer.fullName + ' · ' + order.customer.email}"></dd>
+                <dt>WhatsApp</dt><dd class="mono" th:text="${order.contactPhone}"></dd>
+            </dl>
+        </div>
+        <div class="glass card">
+            <div class="summary-row"><span>Harga item</span><span th:text="${@fmt.rupiah(order.product.price)}"></span></div>
+            <div class="summary-row"><span>Biaya layanan</span><span style="color:var(--green)">Gratis</span></div>
+            <div class="total-row"><span class="muted">Total bayar</span><span class="amount" style="color:var(--accent)" th:text="${@fmt.rupiah(order.calculateTotal())}">Rp0</span></div>
+            <form action="/orders" method="post" class="mt-1">
+                <input type="hidden" name="gameId" th:value="${order.product.game.id}">
+                <input type="hidden" name="productId" th:value="${order.product.id}">
+                <input type="hidden" name="playerId" th:value="${order.gameAccount.playerId}">
+                <input type="hidden" name="serverId" th:value="${order.gameAccount.serverId}">
+                <input type="hidden" name="nickname" th:value="${order.gameAccount.nickname}">
+                <input type="hidden" name="contactPhone" th:value="${order.contactPhone}">
+                <button class="btn btn-primary btn-lg btn-block" type="submit"><svg><use href="#i-check"/></svg>Buat Pesanan</button>
+            </form>
+            <div class="secure"><svg><use href="#i-shield"/></svg>Status awal: Menunggu Pembayaran</div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: bottomnav}"></nav>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<aside th:fragment="art(title, highlight, subtitle)" class="auth-art">
+    <div class="covers" aria-hidden="true">
+        <img src="/img/games/mlbb.webp" alt="">
+        <img src="/img/games/genshin-impact.webp" alt="">
+        <img src="/img/games/free-fire.webp" alt="">
+        <img src="/img/games/valorant.svg" alt="">
+        <img src="/img/games/pubg-mobile.webp" alt="">
+        <img src="/img/games/honkai-star-rail.webp" alt="">
+        <img src="/img/games/roblox.webp" alt="">
+        <img src="/img/games/codm.webp" alt="">
+    </div>
+    <div class="text">
+        <h2><span th:text="${title}">Judul</span> <span th:text="${highlight}">x</span></h2>
+        <p class="muted" th:text="${subtitle}">Sub</p>
+    </div>
+</aside>
+</html>

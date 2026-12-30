@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Leaderboard')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: icons}"></svg>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container" style="max-width:980px">
+    <div class="page-head" style="text-align:center">
+        <h1>Leaderboard</h1>
+        <p class="muted">Peringkat berdasarkan total transaksi berhasil. Nama disamarkan demi privasi.</p>
+        <div class="chips mt-2" style="justify-content:center">
+            <a class="chip" th:classappend="${period == 1} ? 'active'" href="/leaderboard?period=1">Hari ini</a>
+            <a class="chip" th:classappend="${period == 7} ? 'active'" href="/leaderboard?period=7">7 Hari</a>
+            <a class="chip" th:classappend="${period == 30} ? 'active'" href="/leaderboard?period=30">30 Hari</a>
+            <a class="chip" th:classappend="${period == 0} ? 'active'" href="/leaderboard?period=0">Sepanjang masa</a>
+        </div>
+    </div>
+
+    <th:block th:if="${#lists.size(entries) >= 3}">
+        <div class="podium mt-4">
+            <div class="p glass second"><div class="medal">2</div><div class="n" th:text="${entries[1].maskedName}"></div><div class="v" th:text="${@fmt.rupiah(entries[1].totalSpent())}"></div><div class="faint" th:text="${entries[1].totalOrders()} + ' transaksi'"></div></div>
+            <div class="p glass first"><svg class="crown"><use href="#i-crown"/></svg><div class="medal">1</div><div class="n" th:text="${entries[0].maskedName}"></div><div class="v grad-text" th:text="${@fmt.rupiah(entries[0].totalSpent())}"></div><div class="faint" th:text="${entries[0].totalOrders()} + ' transaksi'"></div></div>
+            <div class="p glass third"><div class="medal">3</div><div class="n" th:text="${entries[2].maskedName}"></div><div class="v" th:text="${@fmt.rupiah(entries[2].totalSpent())}"></div><div class="faint" th:text="${entries[2].totalOrders()} + ' transaksi'"></div></div>
+        </div>
+    </th:block>
+
+    <div class="tx-list">
+        <div class="lb-row glass" th:each="e : ${entries}" th:if="${#lists.size(entries) < 3 or e.rank() > 3}">
+            <div class="r" th:text="'#' + ${e.rank()}">#4</div>
+            <div class="row"><span class="avatar" th:text="${#strings.substring(e.maskedName,0,1)}">A</span><b th:text="${e.maskedName}"></b></div>
+            <div class="faint hide-sm" th:text="${e.totalOrders()} + ' transaksi'"></div>
+            <b th:text="${@fmt.rupiah(e.totalSpent())}"></b>
+        </div>
+    </div>
+    <div class="empty glass" th:if="${#lists.isEmpty(entries)}">
+        <div class="ic"><svg><use href="#i-trophy"/></svg></div>
+        <h3>Belum ada data</h3><p class="muted">Belum ada pesanan berstatus selesai di periode ini.</p>
+    </div>
+
+    <div class="glass card mt-3" th:unless="${#maps.isEmpty(topGames)}">
+        <h3 class="card-title"><svg width="20" height="20"><use href="#i-flame"/></svg>Game paling laris</h3>
+        <div class="bars" th:with="maxV=${topGames.values().iterator().next()}">
+            <div class="bar-row" th:each="g : ${topGames}">
+                <div class="top"><span th:text="${g.key}"></span><b th:text="${g.value} + ' pesanan'"></b></div>
+                <div class="track"><div class="fill" th:attr="data-width=${g.value * 100 / maxV} + '%'"></div></div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: bottomnav}"></nav>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
